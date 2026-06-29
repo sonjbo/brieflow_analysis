@@ -1,0 +1,108 @@
+# =============================================================================
+# Screen Metadata — OPS Data Standard v0.1.0
+# =============================================================================
+#
+# This file captures all experiment-level metadata for an OPS screen.
+# It serves as the single source of truth that prep_cellxstate.sh reshapes
+# into the spec-compliant experimental_metadata.yaml + collection_metadata.yaml.
+#
+# Fields marked [REQUIRED] MUST be filled in by the submitter.
+# Fields marked [OPTIONAL] SHOULD be filled in when available.
+# Fields marked [AUTO] are injected by the pipeline at submission prep time.
+#
+# Ontology lookups:
+#   Organism:  https://www.ebi.ac.uk/ols4/ontologies/ncbitaxon
+#   Cell line: https://www.cellosaurus.org  (use CVCL_XXXXX format)
+#   Disease:   https://www.ebi.ac.uk/ols4/ontologies/mondo
+#              Use "PATO:0000461" for normal/healthy
+#   Assay:     https://www.ebi.ac.uk/ols4/ontologies/efo
+#              OPS = "EFO:0022605"
+#   Dev stage: https://www.ebi.ac.uk/ols4/ontologies/hsapdv (human)
+#              Use "na" for cell lines
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Collection (shared across all experiments in a submission)
+# ---------------------------------------------------------------------------
+collection:
+  title: ""                    # [REQUIRED] Free-text title for the collection
+  publication_doi: null        # [REQUIRED] DOI URI, or null if unpublished
+                               # e.g., "https://doi.org/10.1016/j.cell.2022.12.009"
+
+# ---------------------------------------------------------------------------
+# Experiment
+# ---------------------------------------------------------------------------
+experiment:
+  screen_title: ""             # [REQUIRED] Free-text title describing the screen
+
+  # Ontology identifiers
+  organism_ontology_term_id: ""        # [REQUIRED] e.g., "NCBITaxon:9606" (Homo sapiens)
+  organism: ""                         # [AUTO] Human-readable name from ontology
+  tissue_ontology_term_id: ""          # [REQUIRED] Cellosaurus ID for cell lines
+                                       # e.g., "CVCL_0030" (HeLa)
+  tissue: ""                           # [AUTO] Human-readable name from ontology
+  tissue_type: "cell line"             # [REQUIRED] One of: "tissue", "organoid",
+                                       # "cell culture", "cell line"
+  disease_ontology_term_id: ""         # [REQUIRED] "PATO:0000461" for normal/healthy,
+                                       # or MONDO term for disease
+  disease: ""                          # [AUTO] Human-readable name from ontology
+  development_stage_ontology_term_id: "na"  # [REQUIRED] "na" for cell lines
+  development_stage: "na"                   # [AUTO] "na" for cell lines
+  assay_ontology_term_id: "EFO:0022605"     # [REQUIRED] Hardcoded for OPS
+  assay: "optical pooled screening"         # [AUTO] Human-readable name for EFO:0022605
+  pseudobulk: []               # [OPTIONAL] Cell state labels for pseudobulk groupings
+                               # e.g., ["interphase", "mitotic"]
+
+# ---------------------------------------------------------------------------
+# Cellular Conditions
+# ---------------------------------------------------------------------------
+cellular:
+  growth_conditions: ""        # [REQUIRED] Free-text: media, supplements, culture conditions
+                               # SHOULD include catalog numbers and concentrations
+  plate_type: ""               # [REQUIRED] e.g., "6-well glass-bottom (Cellvis P06-1.5H-N)"
+  seeding:
+    density_cells_cm2: null    # [OPTIONAL] Integer, cells per cm2
+  induction:
+    duration: ""               # [OPTIONAL] e.g., "78 hours"
+
+# ---------------------------------------------------------------------------
+# CRISPR Library
+# ---------------------------------------------------------------------------
+library:
+  vector: ""                   # [REQUIRED] e.g., "CROPseq-puro-v2 (Addgene #127458)"
+  gene_selection: ""           # [OPTIONAL] Rationale for gene selection
+  positive_controls: []        # [OPTIONAL] List of positive control genes/perturbations
+  negative_controls: []        # [OPTIONAL] List of negative control descriptions
+
+# ---------------------------------------------------------------------------
+# In Situ Sequencing (ISS / SBS)
+# ---------------------------------------------------------------------------
+iss:
+  cycles: null                 # [REQUIRED] Integer, number of sequencing cycles
+  objective: ""                # [OPTIONAL] Microscope objective for ISS imaging
+  chemistry: ""                # [OPTIONAL] e.g., "four color"
+  channels:                    # [OPTIONAL] List of ISS imaging channels
+    - name: ""
+      laser_wavelength_nm: null        # Integer
+      exposure_time_ms: null           # Integer
+
+# ---------------------------------------------------------------------------
+# Phenotype (PH) Imaging
+# ---------------------------------------------------------------------------
+phenotype:
+  objective: ""                # [REQUIRED] e.g., "20X 0.75 NA CFI Plan Apo Lambda"
+  exposure_time_ms: []         # [REQUIRED] Per-channel exposure times in ms
+                               # Length MUST match channels_metadata in config
+
+# ---------------------------------------------------------------------------
+# Microscope Hardware
+# ---------------------------------------------------------------------------
+microscope:
+  system: ""                   # [REQUIRED] e.g., "Nikon Ti-2 inverted epifluorescence"
+
+# ---------------------------------------------------------------------------
+# Data Processing
+# ---------------------------------------------------------------------------
+pipeline:
+  github: "cheeseman-lab/brieflow"     # [AUTO] Hardcoded
+  version: null                        # [AUTO] Injected from brieflow pyproject.toml
